@@ -92,8 +92,8 @@ bigint	bigint::operator>>(unsigned int n) const
 {
 	if (n >= str.length())
 		return (bigint(0));
-	std::string newStr = str.substr(0, str.size() - n);
-	std::reverse(newStr.begin(), newStr.end());
+	std::string newStr = str.substr(0, str.length() - n);
+	// std::reverse(newStr.begin(), newStr.end());
 	std::stringstream ss;
 	ss << newStr;
 	unsigned int number;
