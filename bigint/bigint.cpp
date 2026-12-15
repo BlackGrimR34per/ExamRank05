@@ -34,6 +34,18 @@ bigint	&bigint::operator=(const bigint &source)
 	return (*this);
 }
 
+std::string	bigint::removeZeroes(const std::string result) const
+{
+	int	index = 0;
+	std::string	returnStr;
+	while (result[index] == '0')
+		index++;
+	returnStr = result.substr(index);
+	if (returnStr.empty())
+		returnStr = "0";
+	return (returnStr);
+}
+
 bigint bigint::operator+(const bigint& other)const
 {
 	int	carry = 0;
@@ -50,12 +62,11 @@ bigint bigint::operator+(const bigint& other)const
 		s1_index--;
 		s2_index--;
 	}
+	res = removeZeroes(res);
 	std::reverse(res.begin(), res.end());
-	std::stringstream ss;
-	ss << res;
-	unsigned int number;
-	ss >> number;
-	return (bigint(number));
+	bigint	temp;
+	temp.str = res;
+	return (temp);
 }
 
 bigint	&bigint::operator+=(const bigint &other)
@@ -88,7 +99,12 @@ bigint	bigint::operator<<(unsigned int n) const
 	return (temp);
 }
 
-
+bigint	&bigint::operator<<=(unsigned int n)
+{
+	bigint	temp = (*this) << n;
+	*this = temp;
+	return (*this);
+}
 
 std::ostream &operator<<(std::ostream &output, const bigint &obj)
 {

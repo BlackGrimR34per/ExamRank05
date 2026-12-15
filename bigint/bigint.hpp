@@ -16,6 +16,8 @@ class bigint
 		bigint(unsigned int num);
 		bigint(const bigint& source);
 
+		std::string	removeZeroes(const std::string result) const;
+
 		std::string getStr()const;
 
 		bigint& operator=(const bigint& source);
@@ -31,7 +33,7 @@ class bigint
 		// // shift with num
 		bigint operator<<(unsigned int n)const;
 		// bigint operator>>(unsigned int n)const;
-		// bigint& operator<<=(unsigned int n);
+		bigint& operator<<=(unsigned int n);
 		// bigint& operator>>=(unsigned int n);
 
 		// //shift with object
