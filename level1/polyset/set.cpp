@@ -37,12 +37,14 @@ bool	set::has(int numberToFind) const
 
 void	set::insert(int numberToInsert)
 {
-	searchableBag->insert(numberToInsert);
+	if (!searchableBag->has(numberToInsert))
+		searchableBag->insert(numberToInsert);
 }
 
 void	set::insert(int *items, int count)
 {
-	searchableBag->insert(items, count);
+	for (int i = 0; i < count; i++)
+		insert(items[i]);
 }
 
 void	set::print(void) const

@@ -5,7 +5,7 @@
 bigint::bigint(void):
 	str("0")
 {
-	std::cout << "Bigint's default constructor was called" << std::endl;
+	// std::cout << "Bigint's default constructor was called" << std::endl;
 }
 
 bigint::bigint(unsigned int num)
@@ -13,13 +13,13 @@ bigint::bigint(unsigned int num)
 	std::stringstream	ss;
 	ss << num;
 	str = ss.str();
-	std::cout << "Bigint's parameterised constructor was called" << std::endl;
+	// std::cout << "Bigint's parameterised constructor was called" << std::endl;
 }
 
 bigint::bigint(const bigint &source):
 	str(source.str)
 {
-	std::cout << "Bigint's copy constructor was called" << std::endl;
+	// std::cout << "Bigint's copy constructor was called" << std::endl;
 }
 
 std::string	bigint::getStr(void) const
@@ -51,11 +51,9 @@ bigint bigint::operator+(const bigint& other)const
 		s2_index--;
 	}
 	std::reverse(res.begin(), res.end());
-	std::stringstream ss;
-	ss << res;
-	unsigned int number;
-	ss >> number;
-	return (bigint(number));
+	bigint	temp;
+	temp.str = res;
+	return (temp);
 }
 
 bigint	&bigint::operator+=(const bigint &other)
@@ -67,23 +65,23 @@ bigint	&bigint::operator+=(const bigint &other)
 
 bigint	&bigint::operator++()
 {
-	bigint	temp(1);
-	bigint	temp2 = temp + *this;
-	*this = temp2;
+	*this = *this + bigint(1);
 	return (*this);
 }
 
 bigint	bigint::operator++(int x)
 {
 	(void)x;
-	bigint	temp(1);
-	bigint	temp2 = temp + *this;
-	return (temp2);
+	bigint temp = *this;
+	++(*this);
+	return (temp);
 }
 
 bigint	bigint::operator<<(unsigned int n) const
 {
 	bigint	temp = *this;
+	if (temp.str == "0")
+		return (temp);
 	temp.str.insert(temp.str.end(), n, '0');
 	return (temp);
 }
@@ -93,7 +91,6 @@ bigint	bigint::operator>>(unsigned int n) const
 	if (n >= str.length())
 		return (bigint(0));
 	std::string newStr = str.substr(0, str.length() - n);
-	// std::reverse(newStr.begin(), newStr.end());
 	std::stringstream ss;
 	ss << newStr;
 	unsigned int number;
@@ -193,6 +190,6 @@ bigint::~bigint()
 
 std::ostream &operator<<(std::ostream &output, const bigint &obj)
 {
-	output << obj.getStr() << std::endl;
+	output << obj.getStr();
 	return (output);
 }
