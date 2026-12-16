@@ -14,7 +14,7 @@ int	parse_input(char *argv[], int *width, int *height, int *iteration)
 
 char	**init_2d_array(int width, int height)
 {
-	char **grid = calloc((size_t)height, sizeof(char));
+	char **grid = calloc((size_t)height, sizeof(char *));
 	if (!grid)
 		return (NULL);
 
@@ -23,8 +23,8 @@ char	**init_2d_array(int width, int height)
 		grid[y] = calloc((size_t)width, sizeof(char));
 		if (!grid[y])
 		{
-			for (char i = 0; i < y; i++)
-				free(grid[y]);
+			for (int i = 0; i < y; i++)
+				free(grid[i]);
 			free(grid);
 			return (NULL);
 		}
@@ -50,7 +50,7 @@ void	set_up_board(char ***map, int width, int height)
 			column++;
 		else if (character == 'x')
 			pen_down = !pen_down;
-		if ((column >= 0 && column <= width) && (row >= 0 && row <= height) && pen_down)
+		if ((column >= 0 && column < width) && (row >= 0 && row < height) && pen_down)
 			(*map)[row][column] = 'O';
 	}
 }
@@ -64,9 +64,11 @@ int	count_neighbours(char **map, int row, int column, int height, int width)
 	{
 		for (int dx = -1; dx < 2; dx++)
 		{
+			if (dx == 0 && dy == 0)
+				continue;
 			ny = dy + row;
 			nx = dx + column;
-			if ((ny > 0 && ny < height) && (nx > 0 && nx < width) && map[ny][nx] == 'O')
+			if ((ny >= 0 && ny < height) && (nx >= 0 && nx < width) && map[ny][nx] == 'O')
 				count++;
 		}
 	}
@@ -76,23 +78,26 @@ int	count_neighbours(char **map, int row, int column, int height, int width)
 void	begin_game(char ***current, char ***next, int width, int height, int iteration)
 {
 	int	neighbours = 0;
-	int	row = -1;
+	int	row;
 	int	column;
 	while (iteration--)
 	{
+		row = -1;
 		while (++row < height)
 		{
 			column = -1;
 			while (++column < width)
 			{
 				neighbours = count_neighbours(*current, row, column, height, width);
-				if (neighbours == 2 || neighbours == 3)
+				if ((neighbours == 2 || neighbours == 3) && (*current)[row][column] == 'O')
+					(*next)[row][column] = 'O';
+				else if ((*current)[row][column] == ' ' && neighbours == 3)
 					(*next)[row][column] = 'O';
 				else
 					(*next)[row][column] = ' ';
 			}
 		}
-		*current = *next;
+		char **temp = *current; *current = *next; *next = temp;
 	}
 }
 
@@ -115,20 +120,29 @@ void	print_board(char **map, int width, int height)
 	}
 }
 
+void	free_board(char **board, int height)
+{
+	for (int index = 0; index < height; index++)
+		free(board[index]);
+	free(board);
+}
+
 int	main(int argc, char *argv[])
 {
 	int	width = 0, height = 0, iteration = 0;
 	char	**current;
-	// char	**next;
+	char	**next;
 
 	if (argc != 4)
 		return (EXIT_FAILURE);
 	if (parse_input(argv, &width, &height, &iteration))
 		return (EXIT_FAILURE);
 	current = init_2d_array(width, height);
-	// next = init_2d_array(width, height);
+	next = init_2d_array(width, height);
 	set_up_board(&current, width, height);
-	// begin_game(&current, &next, width, height, iteration);
-	// print_board(current, width, height);
+	begin_game(&current, &next, width, height, iteration);
+	print_board(current, width, height);
+	free_board(current, height);
+	free_board(next, height);
 	return (EXIT_SUCCESS);
 }
